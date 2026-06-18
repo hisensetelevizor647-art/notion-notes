@@ -28,10 +28,15 @@ export interface Page {
   updatedAt: number;
 }
 
+export type NoteView = "grid" | "list" | "compact";
+export type AssistantMode = "side" | "dock" | "center";
+
 export interface AppState {
   pages: Page[];
   activePageId: string | null;
   theme: "light" | "dark";
+  noteView: NoteView;
+  assistantMode: AssistantMode;
 }
 
 export const BLOCK_LABELS: Record<BlockType, string> = {

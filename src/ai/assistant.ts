@@ -15,7 +15,13 @@ export type AssistantAction =
   | { type: "replace_blocks"; pageId: string; blocks: BlockInput[] }
   | { type: "delete_page"; pageId: string }
   | { type: "read_file"; path: string }
-  | { type: "write_file"; path: string; content: string };
+  | { type: "write_file"; path: string; content: string }
+  | {
+      type: "create_code_note";
+      title: string;
+      language?: string;
+      code: string;
+    };
 
 const BLOCK_TYPES =
   "text, h1, h2, h3, todo, bullet, numbered, quote, callout, code, divider";
@@ -118,6 +124,26 @@ export function buildTools(folderConnected: boolean): ToolSchema[] {
         },
       },
     },
+    {
+      type: "function",
+      function: {
+        name: "create_code_note",
+        description:
+          "Згенерувати код із нотатки (списку, плану тощо) і зберегти його як нову нотатку з блоком коду.",
+        parameters: {
+          type: "object",
+          properties: {
+            title: { type: "string", description: "Заголовок нотатки" },
+            language: {
+              type: "string",
+              description: "Мова програмування, напр. python, js, bash",
+            },
+            code: { type: "string", description: "Повний згенерований код" },
+          },
+          required: ["title", "code"],
+        },
+      },
+    },
   ];
 
   if (folderConnected) {
@@ -167,6 +193,8 @@ export function buildSystemPrompt(folderConnected: boolean): string {
 Правила:
 - Щоб щось змінити — викликай відповідну функцію. Використовуй "pageId" САМЕ зі списку сторінок у контексті, не вигадуй id.
 - Допустимі типи блоків: ${BLOCK_TYPES}. Блок "divider" має порожній content.
+- Якщо просять «зробити код із нотатки» (список кроків, завдань тощо) — виклич create_code_note: перетвори пункти на робочий код потрібною мовою.
+- Щоб створити нотатку з тексту, який надав користувач, використовуй create_page з відповідними блоками.
 ${
   folderConnected
     ? '- Щоб відредагувати наявний файл, спершу виклич read_file, потім write_file з повним новим вмістом.\n'
@@ -214,6 +242,7 @@ export function toAction(
     case "delete_page":
     case "read_file":
     case "write_file":
+    case "create_code_note":
       return { type: name, ...args } as AssistantAction;
     default:
       return null;

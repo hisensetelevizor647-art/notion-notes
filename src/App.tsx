@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import type { AppState, Block, Page } from "./types";
+import type { AppState, AssistantMode, Block, NoteView, Page } from "./types";
 import { createPage, emptyBlock, loadState, saveState, uid } from "./storage";
 import Sidebar from "./components/Sidebar";
 import Editor from "./components/Editor";
+import Home from "./components/Home";
 import AssistantPanel from "./components/AssistantPanel";
 import type { AssistantAction, BlockInput } from "./ai/assistant";
 import {
@@ -35,6 +36,8 @@ export default function App() {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [dirHandle, setDirHandle] = useState<DirHandle | null>(null);
   const [files, setFiles] = useState<string[] | null>(null);
+  const [route, setRoute] = useState<"home" | "editor">("home");
+  const [navOpen, setNavOpen] = useState(false);
 
   useEffect(() => {
     saveState(state);
@@ -60,6 +63,19 @@ export default function App() {
   const createNewPage = () => {
     const page = createPage();
     setState((s) => ({ ...s, pages: [page, ...s.pages], activePageId: page.id }));
+    setRoute("editor");
+    setNavOpen(false);
+  };
+
+  const openPage = (id: string) => {
+    setState((s) => ({ ...s, activePageId: id }));
+    setRoute("editor");
+    setNavOpen(false);
+  };
+
+  const goHome = () => {
+    setRoute("home");
+    setNavOpen(false);
   };
 
   const deletePage = (id: string) => {
@@ -157,6 +173,28 @@ export default function App() {
         deletePage(action.pageId);
         return { ok: true, detail: `Сторінку видалено` };
       }
+      case "create_code_note": {
+        const blocks: Block[] = [];
+        if (action.language) {
+          blocks.push({
+            id: uid(),
+            type: "text",
+            content: `Мова: ${action.language}`,
+          });
+        }
+        blocks.push({ id: uid(), type: "code", content: action.code });
+        const page = createPage({
+          title: action.title || "Згенерований код",
+          icon: "💻",
+          blocks,
+        });
+        setState((s) => ({
+          ...s,
+          pages: [page, ...s.pages],
+          activePageId: page.id,
+        }));
+        return { ok: true, detail: `Створено код-нотатку «${page.title}»` };
+      }
       case "read_file": {
         if (!dirHandle) return { ok: false, detail: "Папку не підключено" };
         try {
@@ -181,13 +219,47 @@ export default function App() {
     }
   };
 
+  const setNoteView = (view: NoteView) =>
+    setState((s) => ({ ...s, noteView: view }));
+
+  const setAssistantMode = (mode: AssistantMode) =>
+    setState((s) => ({ ...s, assistantMode: mode }));
+
   return (
-    <div className="app">
+    <div className={"app" + (navOpen ? " nav-open" : "")}>
+      <div className="topbar">
+        <button
+          className="nav-toggle"
+          onClick={() => setNavOpen((v) => !v)}
+          title="Меню"
+        >
+          ☰
+        </button>
+        <span className="topbar-title">
+          {route === "home" ? "Усі нотатки" : activePage?.title || "Без назви"}
+        </span>
+        <button
+          className="topbar-ai"
+          onClick={() => setAssistantOpen(true)}
+          title="ШІ-асистент"
+        >
+          ✨
+        </button>
+      </div>
+
+      <div
+        className="nav-scrim"
+        onClick={() => setNavOpen(false)}
+        aria-hidden="true"
+      />
+
       <Sidebar
         pages={state.pages}
-        activeId={activePage?.id ?? null}
+        activeId={route === "editor" ? activePage?.id ?? null : null}
+        isHome={route === "home"}
         theme={state.theme}
-        onSelect={(id) => setState((s) => ({ ...s, activePageId: id }))}
+        onGoHome={goHome}
+        onSelect={openPage}
         onCreate={createNewPage}
         onDelete={deletePage}
         onToggleTheme={() =>
@@ -198,7 +270,17 @@ export default function App() {
         }
       />
       <main className="main">
-        {activePage ? (
+        {route === "home" ? (
+          <Home
+            pages={state.pages}
+            view={state.noteView}
+            onChangeView={setNoteView}
+            onOpen={openPage}
+            onCreate={createNewPage}
+            onDelete={deletePage}
+            onOpenAssistant={() => setAssistantOpen(true)}
+          />
+        ) : activePage ? (
           <Editor key={activePage.id} page={activePage} onUpdate={updatePage} />
         ) : (
           <div className="empty-state">Створи свою першу сторінку</div>
@@ -217,6 +299,9 @@ export default function App() {
 
       <AssistantPanel
         open={assistantOpen}
+        mode={state.assistantMode}
+        onChangeMode={setAssistantMode}
+        activePage={route === "editor" ? activePage : null}
         onClose={() => setAssistantOpen(false)}
         pages={state.pages}
         files={files}

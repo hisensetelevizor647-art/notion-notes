@@ -43,7 +43,13 @@ function seedState(): AppState {
       { id: uid(), type: "quote", content: "Найкращий спосіб почати — це почати." },
     ],
   });
-  return { pages: [welcome], activePageId: welcome.id, theme: "light" };
+  return {
+    pages: [welcome],
+    activePageId: welcome.id,
+    theme: "light",
+    noteView: "grid",
+    assistantMode: "side",
+  };
 }
 
 export function loadState(): AppState {
@@ -52,7 +58,11 @@ export function loadState(): AppState {
     if (!raw) return seedState();
     const parsed = JSON.parse(raw) as AppState;
     if (!parsed.pages || parsed.pages.length === 0) return seedState();
-    return parsed;
+    return {
+      ...parsed,
+      noteView: parsed.noteView ?? "grid",
+      assistantMode: parsed.assistantMode ?? "side",
+    };
   } catch {
     return seedState();
   }

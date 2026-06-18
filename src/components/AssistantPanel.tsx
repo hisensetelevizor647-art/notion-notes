@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Page } from "../types";
+import type { AssistantMode, Page } from "../types";
 import type { ActionResult } from "../App";
 import {
   AI_MODEL,
@@ -30,6 +30,9 @@ interface UiMessage {
 
 interface Props {
   open: boolean;
+  mode: AssistantMode;
+  onChangeMode: (m: AssistantMode) => void;
+  activePage: Page | null;
   onClose: () => void;
   pages: Page[];
   files: string[] | null;
@@ -39,14 +42,23 @@ interface Props {
   executeAction: (action: AssistantAction) => Promise<ActionResult>;
 }
 
-const SUGGESTIONS = [
+const BASE_SUGGESTIONS = [
   "Підсумуй усі мої нотатки",
   "Створи сторінку «Ідеї» з кількома прикладами",
   "Додай чек-лист підготовки до відпустки",
 ];
 
+const MODE_OPTIONS: { value: AssistantMode; icon: string; label: string }[] = [
+  { value: "side", icon: "⧉", label: "Збоку" },
+  { value: "dock", icon: "▃", label: "Знизу" },
+  { value: "center", icon: "▢", label: "По центру" },
+];
+
 export default function AssistantPanel({
   open,
+  mode,
+  onChangeMode,
+  activePage,
   onClose,
   pages,
   files,
@@ -156,13 +168,43 @@ export default function AssistantPanel({
     setShowSettings(false);
   };
 
+  const suggestions = activePage
+    ? [
+        `Згенеруй код із нотатки «${
+          activePage.title || "Без назви"
+        }»`,
+        ...BASE_SUGGESTIONS,
+      ]
+    : BASE_SUGGESTIONS;
+
   return (
-    <div className={"assistant-panel" + (open ? " open" : "")}>
+    <>
+    {open && mode === "center" && (
+      <div className="assistant-scrim" onClick={onClose} aria-hidden="true" />
+    )}
+    <div
+      className={
+        "assistant-panel mode-" + mode + (open ? " open" : "")
+      }
+    >
       <header className="assistant-header">
         <div className="assistant-title">
           <span className="assistant-spark">✨</span> ШІ-асистент
         </div>
         <div className="assistant-header-actions">
+          <div className="mode-switch" role="group" aria-label="Режим панелі">
+            {MODE_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                className={"mode-btn" + (mode === opt.value ? " active" : "")}
+                title={opt.label}
+                aria-pressed={mode === opt.value}
+                onClick={() => onChangeMode(opt.value)}
+              >
+                {opt.icon}
+              </button>
+            ))}
+          </div>
           <button
             className="icon-btn"
             title="Налаштування"
@@ -188,6 +230,26 @@ export default function AssistantPanel({
           </button>
         )}
       </div>
+
+      {mode === "dock" && pages.length > 0 && (
+        <div className="assistant-sources">
+          <span className="sources-label">Джерела:</span>
+          <div className="sources-chips">
+            {pages.map((p) => (
+              <span
+                key={p.id}
+                className={
+                  "source-chip" +
+                  (activePage?.id === p.id ? " active" : "")
+                }
+                title={p.title || "Без назви"}
+              >
+                {p.icon} {p.title || "Без назви"}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {showSettings ? (
         <div className="assistant-settings">
@@ -220,7 +282,7 @@ export default function AssistantPanel({
                   файли. Спробуй:
                 </p>
                 <div className="suggestions">
-                  {SUGGESTIONS.map((s) => (
+                  {suggestions.map((s) => (
                     <button key={s} onClick={() => send(s)}>
                       {s}
                     </button>
@@ -282,5 +344,6 @@ export default function AssistantPanel({
         </>
       )}
     </div>
+    </>
   );
 }

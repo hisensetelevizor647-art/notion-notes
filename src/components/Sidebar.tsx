@@ -4,7 +4,9 @@ import type { Page } from "../types";
 interface Props {
   pages: Page[];
   activeId: string | null;
+  isHome: boolean;
   theme: "light" | "dark";
+  onGoHome: () => void;
   onSelect: (id: string) => void;
   onCreate: () => void;
   onDelete: (id: string) => void;
@@ -19,7 +21,9 @@ function previewText(page: Page): string {
 export default function Sidebar({
   pages,
   activeId,
+  isHome,
   theme,
+  onGoHome,
   onSelect,
   onCreate,
   onDelete,
@@ -47,6 +51,13 @@ export default function Sidebar({
           {theme === "light" ? "🌙" : "☀️"}
         </button>
       </div>
+
+      <button
+        className={"nav-item" + (isHome ? " active" : "")}
+        onClick={onGoHome}
+      >
+        <span className="nav-item-icon">🏠</span> Головна
+      </button>
 
       <div className="search-box">
         <span className="search-icon">🔍</span>
