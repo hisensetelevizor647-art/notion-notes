@@ -53,6 +53,40 @@ npm run build    # продакшн-збірка
 npm run lint     # перевірка ESLint
 ```
 
+## Деплой на Netlify
+
+Репозиторій уже містить `netlify.toml` із потрібними налаштуваннями
+(build-команда `npm run build`, тека публікації `dist`, Node 22 і
+SPA-redirect), тож деплой працює «з коробки».
+
+**Варіант 1 — через інтерфейс Netlify (рекомендовано):**
+
+1. Залий код у репозиторій (GitHub/GitLab/Bitbucket).
+2. У Netlify: **Add new site → Import an existing project**, обери репозиторій.
+3. Build-команда й тека публікації підхопляться автоматично з `netlify.toml`
+   (`npm run build` → `dist`). Тисни **Deploy**.
+
+**Варіант 2 — через Netlify CLI:**
+
+```bash
+npm install -g netlify-cli
+npm run build
+netlify deploy --prod --dir=dist
+```
+
+### Ключ OpenRouter на проді
+
+Застосунок повністю клієнтський. Є два варіанти:
+
+- **Без вшивання ключа (безпечніше).** Нічого не додавай — користувачі вводять
+  свій ключ у налаштуваннях асистента (⚙). Ключ зберігається лише в їхньому
+  `localStorage`.
+- **Вшити ключ у білд.** У Netlify: **Site settings → Environment variables**
+  додай `VITE_OPENROUTER_API_KEY` зі значенням ключа й передеплой.
+  ⚠️ Ключ потрапить у публічний бандл сайту й буде видимий усім відвідувачам —
+  використовуй лише для безкоштовних/обмежених ключів. Для справжнього
+  продакшну винеси виклики OpenRouter на бекенд-проксі.
+
 ## Стек
 
 React 19 · TypeScript · Vite · OpenRouter
