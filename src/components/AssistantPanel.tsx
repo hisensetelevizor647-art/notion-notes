@@ -16,6 +16,7 @@ import {
   buildWorkspaceContext,
   toAction,
 } from "../ai/assistant";
+import Icon, { type IconName } from "./Icon";
 
 interface AppliedAction {
   detail: string;
@@ -48,10 +49,10 @@ const BASE_SUGGESTIONS = [
   "Додай чек-лист підготовки до відпустки",
 ];
 
-const MODE_OPTIONS: { value: AssistantMode; icon: string; label: string }[] = [
-  { value: "side", icon: "⧉", label: "Збоку" },
-  { value: "dock", icon: "▃", label: "Знизу" },
-  { value: "center", icon: "▢", label: "По центру" },
+const MODE_OPTIONS: { value: AssistantMode; icon: IconName; label: string }[] = [
+  { value: "side", icon: "panel-right", label: "Збоку" },
+  { value: "dock", icon: "panel-bottom", label: "Знизу" },
+  { value: "center", icon: "maximize", label: "По центру" },
 ];
 
 export default function AssistantPanel({
@@ -189,7 +190,10 @@ export default function AssistantPanel({
     >
       <header className="assistant-header">
         <div className="assistant-title">
-          <span className="assistant-spark">✨</span> ШІ-асистент
+          <span className="assistant-spark">
+            <Icon name="sparkles" size={16} />
+          </span>{" "}
+          ШІ-асистент
         </div>
         <div className="assistant-header-actions">
           <div className="mode-switch" role="group" aria-label="Режим панелі">
@@ -201,7 +205,7 @@ export default function AssistantPanel({
                 aria-pressed={mode === opt.value}
                 onClick={() => onChangeMode(opt.value)}
               >
-                {opt.icon}
+                <Icon name={opt.icon} size={15} />
               </button>
             ))}
           </div>
@@ -210,10 +214,10 @@ export default function AssistantPanel({
             title="Налаштування"
             onClick={toggleSettings}
           >
-            ⚙
+            <Icon name="settings" size={16} />
           </button>
           <button className="icon-btn" title="Закрити" onClick={onClose}>
-            ✕
+            <Icon name="x" size={16} />
           </button>
         </div>
       </header>
@@ -301,7 +305,8 @@ export default function AssistantPanel({
                         key={j}
                         className={"action-chip" + (a.ok ? "" : " failed")}
                       >
-                        {a.ok ? "✓" : "✕"} {a.detail}
+                        <Icon name={a.ok ? "check" : "x"} size={13} />{" "}
+                        {a.detail}
                       </span>
                     ))}
                   </div>
@@ -338,7 +343,7 @@ export default function AssistantPanel({
               disabled={loading || !input.trim()}
               onClick={() => send(input)}
             >
-              ➤
+              <Icon name="send" size={16} />
             </button>
           </div>
         </>

@@ -519,10 +519,9 @@
   gap: 8px;
 }
 .assistant-spark {
-  background: linear-gradient(135deg, #6d5efc, #2383e2);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  color: #6d5efc;
 }
 .assistant-header-actions {
   display: flex;
@@ -1248,4 +1247,52 @@
     width: 96vw;
     height: 86vh;
   }
+}
+
+/* ---------- SVG icon alignment ---------- */
+.icon {
+  display: block;
+  flex-shrink: 0;
+}
+.theme-btn,
+.nav-toggle,
+.topbar-ai,
+.icon-btn,
+.send-btn,
+.mode-btn,
+.page-delete,
+.note-card-delete,
+.assistant-fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.primary-btn,
+.ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.action-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.meta-todo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.search-icon,
+.nav-item-icon,
+.view-btn-icon,
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+}
+.callout-icon {
+  display: inline-flex;
+  align-items: center;
+  padding-top: 1px;
+  color: var(--accent);
 }

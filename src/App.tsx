@@ -5,6 +5,7 @@ import Sidebar from "./components/Sidebar";
 import Editor from "./components/Editor";
 import Home from "./components/Home";
 import AssistantPanel from "./components/AssistantPanel";
+import Icon from "./components/Icon";
 import type { AssistantAction, BlockInput } from "./ai/assistant";
 import {
   type DirHandle,
@@ -233,7 +234,7 @@ export default function App() {
           onClick={() => setNavOpen((v) => !v)}
           title="Меню"
         >
-          ☰
+          <Icon name="menu" size={20} />
         </button>
         <span className="topbar-title">
           {route === "home" ? "Усі нотатки" : activePage?.title || "Без назви"}
@@ -243,7 +244,7 @@ export default function App() {
           onClick={() => setAssistantOpen(true)}
           title="ШІ-асистент"
         >
-          ✨
+          <Icon name="sparkles" size={18} />
         </button>
       </div>
 
@@ -293,7 +294,7 @@ export default function App() {
           onClick={() => setAssistantOpen(true)}
           title="ШІ-асистент"
         >
-          ✨
+          <Icon name="sparkles" size={22} />
         </button>
       )}
 

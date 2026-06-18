@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Block as BlockModel, BlockType } from "../types";
 import SlashMenu from "./SlashMenu";
+import Icon from "./Icon";
 
 interface Props {
   block: BlockModel;
@@ -84,7 +85,9 @@ export default function Block(props: Props) {
         onDragOver={onDragOver}
         onDrop={onDrop}
       >
-        <span className="drag-handle" title="Перетягни">⋮⋮</span>
+        <span className="drag-handle" title="Перетягни">
+          <Icon name="grip" size={16} />
+        </span>
         <hr className="divider" onClick={onDelete} />
       </div>
     );
@@ -175,7 +178,9 @@ export default function Block(props: Props) {
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
-      <span className="drag-handle" title="Перетягни">⋮⋮</span>
+      <span className="drag-handle" title="Перетягни">
+        <Icon name="grip" size={16} />
+      </span>
 
       <div className={"block-body type-" + block.type}>
         {block.type === "todo" && (
@@ -190,7 +195,11 @@ export default function Block(props: Props) {
         {block.type === "numbered" && (
           <span className="list-marker num">{listNumber}.</span>
         )}
-        {block.type === "callout" && <span className="callout-icon">💡</span>}
+        {block.type === "callout" && (
+          <span className="callout-icon">
+            <Icon name="lightbulb" size={18} />
+          </span>
+        )}
 
         <div className="editable-wrap">
           {editable}

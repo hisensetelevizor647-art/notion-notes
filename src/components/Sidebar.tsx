@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Page } from "../types";
+import Icon from "./Icon";
 
 interface Props {
   pages: Page[];
@@ -44,11 +45,13 @@ export default function Sidebar({
     <aside className="sidebar">
       <div className="sidebar-top">
         <div className="workspace">
-          <span className="ws-logo">🗒️</span>
+          <span className="ws-logo">
+            <Icon name="notebook" size={16} />
+          </span>
           <span className="ws-name">Мої нотатки</span>
         </div>
         <button className="theme-btn" onClick={onToggleTheme} title="Тема">
-          {theme === "light" ? "🌙" : "☀️"}
+          <Icon name={theme === "light" ? "moon" : "sun"} size={17} />
         </button>
       </div>
 
@@ -56,11 +59,16 @@ export default function Sidebar({
         className={"nav-item" + (isHome ? " active" : "")}
         onClick={onGoHome}
       >
-        <span className="nav-item-icon">🏠</span> Головна
+        <span className="nav-item-icon">
+          <Icon name="home" size={16} />
+        </span>{" "}
+        Головна
       </button>
 
       <div className="search-box">
-        <span className="search-icon">🔍</span>
+        <span className="search-icon">
+          <Icon name="search" size={14} />
+        </span>
         <input
           placeholder="Пошук…"
           value={query}
@@ -96,7 +104,7 @@ export default function Sidebar({
                 }
               }}
             >
-              🗑
+              <Icon name="trash" size={14} />
             </button>
           </div>
         ))}

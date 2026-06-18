@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { NoteView, Page } from "../types";
+import Icon, { type IconName } from "./Icon";
 
 interface Props {
   pages: Page[];
@@ -11,10 +12,10 @@ interface Props {
   onOpenAssistant: () => void;
 }
 
-const VIEW_OPTIONS: { value: NoteView; icon: string; label: string }[] = [
-  { value: "grid", icon: "▦", label: "Сітка" },
-  { value: "list", icon: "☰", label: "Список" },
-  { value: "compact", icon: "≡", label: "Компактно" },
+const VIEW_OPTIONS: { value: NoteView; icon: IconName; label: string }[] = [
+  { value: "grid", icon: "grid", label: "Сітка" },
+  { value: "list", icon: "list", label: "Список" },
+  { value: "compact", icon: "rows", label: "Компактно" },
 ];
 
 function previewText(page: Page): string {
@@ -66,17 +67,19 @@ export default function Home({
         </div>
         <div className="home-actions">
           <button className="primary-btn" onClick={onCreate}>
-            + Створити нотатку
+            <Icon name="plus" size={15} /> Створити нотатку
           </button>
           <button className="ai-btn" onClick={onOpenAssistant}>
-            ✨ ШІ
+            <Icon name="sparkles" size={15} /> ШІ
           </button>
         </div>
       </div>
 
       <div className="home-toolbar">
         <div className="home-search">
-          <span className="search-icon">🔍</span>
+          <span className="search-icon">
+            <Icon name="search" size={15} />
+          </span>
           <input
             placeholder="Пошук нотаток…"
             value={query}
@@ -92,7 +95,9 @@ export default function Home({
               aria-pressed={view === opt.value}
               onClick={() => onChangeView(opt.value)}
             >
-              <span className="view-btn-icon">{opt.icon}</span>
+              <span className="view-btn-icon">
+                <Icon name={opt.icon} size={15} />
+              </span>
               <span className="view-btn-label">{opt.label}</span>
             </button>
           ))}
@@ -107,7 +112,7 @@ export default function Home({
             <>
               <p>Поки що немає нотаток.</p>
               <button className="primary-btn" onClick={onCreate}>
-                + Створити першу нотатку
+                <Icon name="plus" size={15} /> Створити першу нотатку
               </button>
             </>
           )}
@@ -131,8 +136,8 @@ export default function Home({
                   <span className="note-card-meta">
                     <span>{page.blocks.length} блоків</span>
                     {total > 0 && (
-                      <span>
-                        ✓ {done}/{total}
+                      <span className="meta-todo">
+                        <Icon name="check" size={12} /> {done}/{total}
                       </span>
                     )}
                     <span>{formatDate(page.updatedAt)}</span>
@@ -160,7 +165,7 @@ export default function Home({
                     }
                   }}
                 >
-                  🗑
+                  <Icon name="trash" size={15} />
                 </span>
               </button>
             );

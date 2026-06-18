@@ -1,25 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BlockType } from "../types";
+import Icon, { type IconName } from "./Icon";
 
 interface MenuItem {
   type: BlockType;
   label: string;
   hint: string;
-  icon: string;
+  icon: IconName;
 }
 
 const ITEMS: MenuItem[] = [
-  { type: "text", label: "Текст", hint: "Звичайний абзац", icon: "¶" },
-  { type: "h1", label: "Заголовок 1", hint: "Великий заголовок", icon: "H₁" },
-  { type: "h2", label: "Заголовок 2", hint: "Середній заголовок", icon: "H₂" },
-  { type: "h3", label: "Заголовок 3", hint: "Малий заголовок", icon: "H₃" },
-  { type: "todo", label: "Чек-лист", hint: "Список із чекбоксами", icon: "☑" },
-  { type: "bullet", label: "Маркований список", hint: "Простий список", icon: "•" },
-  { type: "numbered", label: "Нумерований список", hint: "Список по порядку", icon: "1." },
-  { type: "quote", label: "Цитата", hint: "Виділена цитата", icon: "❝" },
-  { type: "callout", label: "Виноска", hint: "Блок з акцентом", icon: "💡" },
-  { type: "code", label: "Код", hint: "Моноширинний блок", icon: "</>" },
-  { type: "divider", label: "Роздільник", hint: "Горизонтальна лінія", icon: "—" },
+  { type: "text", label: "Текст", hint: "Звичайний абзац", icon: "text" },
+  { type: "h1", label: "Заголовок 1", hint: "Великий заголовок", icon: "heading1" },
+  { type: "h2", label: "Заголовок 2", hint: "Середній заголовок", icon: "heading2" },
+  { type: "h3", label: "Заголовок 3", hint: "Малий заголовок", icon: "heading3" },
+  { type: "todo", label: "Чек-лист", hint: "Список із чекбоксами", icon: "check-square" },
+  { type: "bullet", label: "Маркований список", hint: "Простий список", icon: "list" },
+  { type: "numbered", label: "Нумерований список", hint: "Список по порядку", icon: "list-ordered" },
+  { type: "quote", label: "Цитата", hint: "Виділена цитата", icon: "quote" },
+  { type: "callout", label: "Виноска", hint: "Блок з акцентом", icon: "lightbulb" },
+  { type: "code", label: "Код", hint: "Моноширинний блок", icon: "code" },
+  { type: "divider", label: "Роздільник", hint: "Горизонтальна лінія", icon: "minus" },
 ];
 
 interface Props {
@@ -83,7 +84,9 @@ export default function SlashMenu({ query, onSelect, onClose }: Props) {
             onSelect(item.type);
           }}
         >
-          <span className="slash-icon">{item.icon}</span>
+          <span className="slash-icon">
+            <Icon name={item.icon} size={18} />
+          </span>
           <span className="slash-text">
             <span className="slash-label">{item.label}</span>
             <span className="slash-hint">{item.hint}</span>
