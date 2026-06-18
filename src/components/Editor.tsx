@@ -17,7 +17,11 @@ export default function Editor({ page, onUpdate }: Props) {
     onUpdate((p) => ({ ...p, blocks, updatedAt: Date.now() }));
 
   const updateBlock = (id: string, patch: Partial<BlockModel>) =>
-    setBlocks(page.blocks.map((b) => (b.id === id ? { ...b, ...patch } : b)));
+    onUpdate((p) => ({
+      ...p,
+      blocks: p.blocks.map((b) => (b.id === id ? { ...b, ...patch } : b)),
+      updatedAt: Date.now(),
+    }));
 
   const handleEnter = (id: string, _before: string, after: string) => {
     const idx = page.blocks.findIndex((b) => b.id === id);
